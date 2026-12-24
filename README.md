@@ -102,6 +102,6 @@ I standardized labels and IDs before the analysis, so the working file is not id
 
 ## 👤 Author
 
-**Nguyễn Bi Anh (Jason)**, aspiring Data Analyst
+**Nguyen Bi Anh (Jason Nguyen)**, aspiring Data Analyst
 
 📧 [nguyenbianh.work@gmail.com](mailto:nguyenbianh.work@gmail.com) · 💻 [github.com/nguyenbianh](https://github.com/nguyenbianh)
