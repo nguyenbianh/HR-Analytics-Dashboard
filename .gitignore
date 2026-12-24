@@ -1,0 +1,23 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Office / Power BI temporary files
+~$*
+*.tmp
+
+# Python
+__pycache__/
+.venv/
+
+# Source data is CC BY-NC-ND 4.0: do not redistribute the modified version.
+# The .pbix also embeds that data; the .pbit template does not.
+data/*.csv
+data/*.xlsx
+pbix/*.pbix
+
+# Local editor tooling (contains machine paths)
+.github/modernize/
+
+# PDF export used only to render the screenshots
+screenshots/*.pdf
