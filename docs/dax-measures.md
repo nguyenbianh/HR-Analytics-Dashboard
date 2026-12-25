@@ -4,13 +4,17 @@
 
 | Measure | Formula | Meaning |
 |---|---|---|
+| Active Employees | `CALCULATE([Total Employees], KEEPFILTERS(ISBLANK(FactEmployee[TerminationDate])))` | Current employees only |
+| Active Payroll | `CALCULATE([Total Payroll], KEEPFILTERS(ISBLANK(FactEmployee[TerminationDate])))` | Sum of annual salaries, current employees only |
 | Total Employees | `DISTINCTCOUNT(FactEmployee[EmployeeID])` | Everyone in the dataset, current and former |
 | Total Payroll | `SUM(FactEmployee[Salary])` | Sum of annual salaries, current and former |
-| Avg Age | `AVERAGE(FactEmployee[Age])` | Average age as of today |
-| Avg Tenure | `AVERAGE(FactEmployee[TenureYears])` | Average years from hire date to today |
+| Avg Age | `CALCULATE(AVERAGE(FactEmployee[Age]), KEEPFILTERS(ISBLANK(FactEmployee[TerminationDate])))` | Average age today, current employees only |
+| Avg Tenure | `CALCULATE(AVERAGE(FactEmployee[TenureYears]), KEEPFILTERS(ISBLANK(FactEmployee[TerminationDate])))` | Average years since hire, current employees only |
 | Avg Satisfaction Score | `AVERAGE(FactEmployee[SatisfactionScore])` | Scale 1–5 |
 | Avg Engagement Score | `AVERAGE(FactEmployee[EngagementScore])` | Scale 1–5 |
 | Avg Absence Rate | `AVERAGE(FactEmployee[AbsenceRate])` | Average of each employee's absence rate |
+
+The Satisfaction Score and Absence Rate cards also carry a visual filter, `IsTerminated = "No"`, so that all current-staff cards describe the same 207 people.
 
 **Turnover Rate**: employees who have left ÷ all employees on record.
 
@@ -26,9 +30,13 @@ RETURN
 ## Calculated columns (`FactEmployee`)
 
 ```dax
-Age = DATEDIFF(FactEmployee[BirthDate], TODAY(), YEAR)
+-- Completed years, not calendar years crossed
+Age = INT(YEARFRAC(FactEmployee[BirthDate], TODAY()))
 
-TenureYears = DATEDIFF(FactEmployee[HireDate], TODAY(), YEAR)
+-- Stops at the termination date for employees who left
+TenureYears =
+VAR _End = COALESCE(FactEmployee[TerminationDate], TODAY())
+RETURN DIVIDE(DATEDIFF(FactEmployee[HireDate], _End, DAY), 365.25)
 
 AgeCategory =
 SWITCH(
@@ -41,18 +49,20 @@ SWITCH(
     "65+"
 )
 
--- 260 = working days per year
-AbsenceRate = DIVIDE(FactEmployee[Absences], FactEmployee[TenureYears] * 260)
+-- 260 = working days per year; assumes Absences covers one year
+AbsenceRate = DIVIDE(FactEmployee[Absences], 260)
 
-CostPerAbsence = (FactEmployee[Salary] / 260) * FactEmployee[Absences]
+-- Total salary cost of an employee's absences
+AbsenceCost = (FactEmployee[Salary] / 260) * FactEmployee[Absences]
 
 RetentionRisk =
-VAR _retention_score = (FactEmployee[EngagementScore] + FactEmployee[SatisfactionScore]) / 2
+VAR _Score = (FactEmployee[EngagementScore] + FactEmployee[SatisfactionScore]) / 2
 RETURN
     SWITCH(
         TRUE(),
-        _retention_score < 3, "High",
-        _retention_score < 4, "Medium",
+        NOT ISBLANK(FactEmployee[TerminationDate]), "Left",
+        _Score < 3, "High",
+        _Score < 4, "Medium",
         "Low"
     )
 

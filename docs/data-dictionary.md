@@ -25,7 +25,7 @@ One row per employee (311 rows). Source: [Human Resources Data Set, version 14](
 | EmploymentStatus | Text | Current status | Active, Voluntarily Terminated, Terminated for Cause |
 | EngagementScore | Decimal | Engagement survey result | 1.12–5.00 |
 | SatisfactionScore | Integer | Self-reported satisfaction | 1–5 |
-| Absences | Integer | Number of absences | 1–20 |
+| Absences | Integer | Number of absences; period not stated in the source, treated as one year | 1–20 |
 | RecruitmentSource | Text | Hiring channel | 8 sources |
 
 ## Changes from the original dataset
